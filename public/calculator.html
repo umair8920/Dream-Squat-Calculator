@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Squat Practice Cost Calculator | Dream Squat</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --black:    #0a0a0a;
+      --black2:   #111111;
+      --black3:   #1a1a1a;
+      --gold:     #c9a84c;
+      --gold2:    #d4af37;
+      --gold3:    #f0d080;
+      --gold-dim: rgba(201,168,76,.15);
+      --gold-border: rgba(201,168,76,.25);
+      --white:    #ffffff;
+      --muted:    rgba(255,255,255,.55);
+      --muted2:   rgba(255,255,255,.35);
+      --border:   rgba(255,255,255,.08);
+      --card:     rgba(255,255,255,.03);
+      --card2:    rgba(255,255,255,.05);
+      --shadow:   0 2px 8px rgba(0,0,0,.5);
+      --shadow-md:0 6px 20px rgba(0,0,0,.6);
+      --gold-glow:0 0 20px rgba(201,168,76,.2);
+      --grad: linear-gradient(135deg,#b8962e 0%,#d4af37 50%,#f0d080 100%);
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-padding-top:65px; scroll-behavior:smooth; }
+    body { font-family:'Inter',sans-serif; background:var(--black); color:var(--white); line-height:1.6; -webkit-font-smoothing:antialiased; }
+
+    /* ── GOLD TEXT UTILITY ── */
+    .gold { background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+
+    /* ── STICKY BAR ── */
+    .sticky-bar {
+      position:fixed; top:0; left:0; right:0; z-index:100;
+      background:rgba(10,10,10,.95); backdrop-filter:blur(12px);
+      border-bottom:1px solid var(--gold-border);
+      padding:10px 24px;
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .sticky-brand { display:flex; align-items:center; gap:10px; }
+    .sticky-logo-mark {
+      width:32px; height:32px;
+      background:var(--grad);
+      border-radius:6px;
+      display:flex; align-items:center; justify-content:center;
+      font-family:'Cormorant Garamond',serif; font-weight:700;
+      font-size:16px; color:#0a0a0a; letter-spacing:-1px;
+    }
+    .sticky-brand-name { font-family:'Cormorant Garamond',serif; font-size:16px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:var(--white); }
+    .sticky-total-wrap { display:flex; flex-direction:column; align-items:center; }
+    .sticky-total-lbl { font-size:9px; text-transform:uppercase; letter-spacing:1px; color:var(--muted2); }
+    .sticky-total-amt { font-size:22px; font-weight:800; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; transition:all .3s; }
+    .sticky-cta { background:var(--grad); color:#0a0a0a; border:none; padding:8px 20px; border-radius:6px; font-weight:700; font-size:13px; cursor:pointer; font-family:inherit; transition:all .2s; }
+    .sticky-cta:hover { transform:translateY(-1px); box-shadow:var(--gold-glow); }
+
+    /* ── HERO ── */
+    .hero {
+      padding:100px 24px 70px;
+      text-align:center;
+      border-bottom:1px solid var(--border);
+      position:relative; overflow:hidden;
+    }
+    .hero::before {
+      content:'';
+      position:absolute; inset:0;
+      background:radial-gradient(ellipse 60% 50% at 50% 0%, rgba(201,168,76,.12) 0%, transparent 70%);
+      pointer-events:none;
+    }
+    .hero-inner { position:relative; z-index:1; max-width:720px; margin:0 auto; }
+
+    /* Hero logo */
+    .hero-logo { margin-bottom:36px; }
+    .hero-logo-mark {
+      width:64px; height:64px; margin:0 auto 14px;
+      background:var(--grad);
+      border-radius:14px;
+      display:flex; align-items:center; justify-content:center;
+      font-family:'Cormorant Garamond',serif; font-weight:700;
+      font-size:28px; color:#0a0a0a; letter-spacing:-2px;
+      box-shadow:0 8px 32px rgba(201,168,76,.3);
+    }
+    .hero-brand-name {
+      font-family:'Cormorant Garamond',serif;
+      font-size:clamp(22px,4vw,32px);
+      font-weight:600;
+      letter-spacing:6px;
+      text-transform:uppercase;
+      background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    }
+    .hero-tagline { font-size:11px; color:var(--muted2); letter-spacing:2px; text-transform:uppercase; margin-top:4px; }
+
+    /* Tag */
+    .hero-tag {
+      display:inline-flex; align-items:center; gap:7px;
+      background:var(--gold-dim); border:1px solid var(--gold-border);
+      color:var(--gold2); font-size:10px; font-weight:700;
+      letter-spacing:1.5px; text-transform:uppercase;
+      padding:5px 14px; border-radius:20px; margin-bottom:22px;
+    }
+    .tag-dot { width:6px; height:6px; background:var(--gold2); border-radius:50%; animation:pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    .hero h1 {
+      font-size:clamp(26px,5vw,48px);
+      font-weight:800; line-height:1.15; letter-spacing:-.8px;
+      margin-bottom:18px; color:var(--white);
+    }
+    .hero h1 em { font-style:normal; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .hero-sub { font-size:17px; color:var(--muted); margin-bottom:0; max-width:580px; margin:0 auto; }
+
+    .hero-stats {
+      display:flex; justify-content:center; gap:40px; flex-wrap:wrap;
+      margin-top:40px; padding-top:28px; border-top:1px solid var(--border);
+    }
+    .hero-stat .num { font-size:24px; font-weight:800; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .hero-stat .lbl { font-size:11px; color:var(--muted2); margin-top:2px; }
+
+    /* ── CONTAINER ── */
+    .container { max-width:900px; margin:0 auto; padding:0 18px; }
+
+    /* ── SECTION CARD ── */
+    .section-card { background:var(--black2); border:1px solid var(--border); border-radius:16px; margin:22px 0; overflow:hidden; }
+    .section-header { padding:18px 26px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:14px; }
+    .sec-icon { width:42px; height:42px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:19px; flex-shrink:0; background:var(--gold-dim); border:1px solid var(--gold-border); }
+    .section-header-text h2 { font-size:17px; font-weight:700; color:var(--white); }
+    .section-header-text p { font-size:12px; color:var(--muted); margin-top:2px; }
+    .section-total { margin-left:auto; text-align:right; }
+    .section-total .amt { font-size:20px; font-weight:800; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .section-total .lbl { font-size:11px; color:var(--muted2); }
+    .section-body { padding:22px 26px; }
+
+    /* ── FORM ELEMENTS ── */
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+    @media(max-width:600px){ .form-row { grid-template-columns:1fr; } }
+    .form-group { display:flex; flex-direction:column; gap:5px; }
+    .form-group label { font-size:12px; font-weight:600; color:rgba(255,255,255,.7); }
+    .form-group select, .form-group input[type=number] {
+      padding:9px 32px 9px 12px; border:1px solid var(--border);
+      border-radius:8px; font-size:13px; font-family:inherit;
+      color:var(--white); background:var(--black3);
+      transition:border-color .2s; appearance:none; -webkit-appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath fill='%23c9a84c' d='M5 7L0 2h10z'/%3E%3C/svg%3E");
+      background-repeat:no-repeat; background-position:right 12px center;
+    }
+    .form-group select:focus, .form-group input[type=number]:focus { outline:none; border-color:var(--gold-border); }
+    .form-group input[type=number] { background-image:none; padding-right:12px; }
+    .form-group select option { background:#1a1a1a; }
+
+    /* ── SURGERY COUNTER ── */
+    .surgery-counter { display:flex; align-items:center; gap:10px; margin-top:4px; }
+    .counter-btn { width:34px; height:34px; border:1px solid var(--gold-border); border-radius:8px; background:var(--black3); font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--gold2); transition:all .15s; user-select:none; }
+    .counter-btn:hover { background:var(--gold-dim); box-shadow:var(--gold-glow); }
+    .counter-val { font-size:24px; font-weight:800; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; min-width:36px; text-align:center; }
+
+    /* ── ITEM ROWS ── */
+    .item-row { display:flex; align-items:center; gap:12px; padding:13px 0; border-bottom:1px solid var(--border); }
+    .item-row:last-child { border-bottom:none; padding-bottom:0; }
+    .item-row:first-child { padding-top:0; }
+    .item-info { flex:1; min-width:0; }
+    .item-name { font-size:13px; font-weight:600; color:var(--white); }
+    .item-desc { font-size:11px; color:var(--muted); margin-top:2px; }
+    .item-select { min-width:210px; }
+    .item-select select { width:100%; }
+    .item-price { font-size:14px; font-weight:700; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; white-space:nowrap; min-width:80px; text-align:right; }
+
+    /* ── COMPARE CARDS ── */
+    .compare-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-top:6px; }
+    .compare-card { border:1px solid var(--border); background:var(--card); border-radius:11px; padding:14px; cursor:pointer; transition:all .2s; position:relative; }
+    .compare-card:hover { border-color:var(--gold-border); background:var(--gold-dim); }
+    .compare-card.selected { border-color:var(--gold); background:var(--gold-dim); box-shadow:0 0 0 1px var(--gold-border); }
+    .compare-card.featured { border-color:rgba(201,168,76,.4); }
+    .feat-badge { position:absolute; top:-9px; right:8px; background:var(--grad); color:#0a0a0a; font-size:9px; font-weight:800; padding:2px 8px; border-radius:8px; white-space:nowrap; }
+    .card-check { position:absolute; top:9px; right:9px; width:18px; height:18px; background:var(--grad); border-radius:50%; display:none; align-items:center; justify-content:center; color:#0a0a0a; font-size:10px; font-weight:800; }
+    .compare-card.selected .card-check { display:flex; }
+    .card-vendor { font-size:13px; font-weight:700; color:var(--white); margin-bottom:4px; }
+    .card-price { font-size:16px; font-weight:800; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .card-period { font-size:10px; font-weight:400; color:var(--muted2); -webkit-text-fill-color:var(--muted2); }
+    .card-features { margin-top:7px; font-size:11px; color:var(--muted); line-height:1.5; }
+    .card-link { font-size:10px; color:var(--gold2); text-decoration:none; margin-top:6px; display:inline-block; }
+    .card-link:hover { text-decoration:underline; }
+    .poa-tag { display:inline-block; font-size:10px; font-weight:700; color:#0a0a0a; background:var(--grad); padding:2px 7px; border-radius:4px; margin-top:4px; }
+
+    /* ── TABLES ── */
+    .data-table { width:100%; border-collapse:collapse; font-size:12px; }
+    .data-table th { background:var(--black3); padding:9px 10px; text-align:left; font-size:11px; font-weight:600; color:var(--gold2); border-bottom:1px solid var(--gold-border); text-transform:uppercase; letter-spacing:.5px; }
+    .data-table td { padding:11px 10px; border-bottom:1px solid var(--border); vertical-align:middle; color:rgba(255,255,255,.8); }
+    .data-table tr:last-child td { border-bottom:none; }
+    .data-table tr:hover td { background:var(--gold-dim); }
+    .provider-name { font-weight:700; font-size:13px; color:var(--white); }
+
+    /* ── BADGES ── */
+    .badge { display:inline-block; padding:2px 7px; border-radius:6px; font-size:10px; font-weight:700; }
+    .bg-gold   { background:var(--gold-dim); color:var(--gold2); border:1px solid var(--gold-border); }
+    .bg-green  { background:rgba(16,185,129,.12); color:#34d399; border:1px solid rgba(16,185,129,.2); }
+    .bg-blue   { background:rgba(59,130,246,.12); color:#60a5fa; border:1px solid rgba(59,130,246,.2); }
+    .bg-purple { background:rgba(139,92,246,.12); color:#a78bfa; border:1px solid rgba(139,92,246,.2); }
+    .bg-orange { background:rgba(245,158,11,.12); color:#fbbf24; border:1px solid rgba(245,158,11,.2); }
+
+    /* ── SELECT BUTTON ── */
+    .sel-btn { padding:5px 13px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer; font-family:inherit; border:1px solid var(--gold-border); color:var(--gold2); background:transparent; transition:all .2s; white-space:nowrap; }
+    .sel-btn:hover, .sel-btn.active { background:var(--grad); color:#0a0a0a; border-color:transparent; }
+
+    /* ── INFO / TIP BOXES ── */
+    .info-box { background:rgba(59,130,246,.06); border:1px solid rgba(59,130,246,.15); border-radius:9px; padding:12px 14px; font-size:12px; color:rgba(147,197,253,.9); display:flex; gap:8px; align-items:flex-start; margin-top:14px; }
+    .tip-box { background:var(--gold-dim); border:1px solid var(--gold-border); border-radius:9px; padding:11px 14px; font-size:12px; color:rgba(240,208,128,.9); margin-top:12px; }
+    .divider { height:1px; background:var(--border); margin:18px 0; }
+    .section-note { font-size:11px; color:var(--muted2); font-style:italic; margin-bottom:14px; margin-top:-6px; }
+
+    /* ── CALCULATE BUTTON ── */
+    .calc-section { text-align:center; padding:36px 24px; }
+    .calc-btn { background:var(--grad); color:#0a0a0a; border:none; padding:17px 48px; border-radius:12px; font-size:17px; font-weight:800; cursor:pointer; font-family:inherit; box-shadow:0 4px 20px rgba(201,168,76,.35); transition:all .3s; letter-spacing:-.2px; }
+    .calc-btn:hover { transform:translateY(-2px); box-shadow:0 8px 32px rgba(201,168,76,.5); }
+    .calc-note { font-size:12px; color:var(--muted2); margin-top:10px; }
+
+    /* ── MODAL ── */
+    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.8); z-index:200; display:none; align-items:center; justify-content:center; padding:20px; backdrop-filter:blur(4px); }
+    .modal-overlay.active { display:flex; }
+    .modal { background:var(--black2); border:1px solid var(--gold-border); border-radius:20px; padding:36px; max-width:440px; width:100%; box-shadow:0 25px 60px rgba(0,0,0,.8),var(--gold-glow); animation:modalIn .3s ease; }
+    @keyframes modalIn { from{transform:scale(.9);opacity:0} to{transform:scale(1);opacity:1} }
+    .modal h2 { font-size:22px; font-weight:800; color:var(--white); margin-bottom:6px; }
+    .modal .sub { font-size:14px; color:var(--muted); margin-bottom:20px; }
+    .modal-preview { background:var(--black3); border:1px solid var(--gold-border); border-radius:10px; padding:14px; margin-bottom:20px; text-align:center; }
+    .modal-preview .ttl-lbl { font-size:12px; color:var(--muted2); }
+    .modal-preview .ttl-val { font-size:38px; font-weight:800; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .modal-preview .ttl-sub { font-size:11px; color:var(--muted2); }
+    .modal-input { width:100%; padding:11px 14px; border:1px solid var(--border); border-radius:8px; font-size:14px; font-family:inherit; color:var(--white); background:var(--black3); margin-bottom:10px; transition:border-color .2s; }
+    .modal-input:focus { outline:none; border-color:var(--gold-border); }
+    .modal-input::placeholder { color:var(--muted2); }
+    .modal-submit { width:100%; background:var(--grad); color:#0a0a0a; border:none; padding:13px; border-radius:10px; font-size:15px; font-weight:800; cursor:pointer; font-family:inherit; transition:all .2s; }
+    .modal-submit:hover { transform:translateY(-1px); box-shadow:0 4px 16px rgba(201,168,76,.4); }
+    .modal-privacy { font-size:11px; color:var(--muted2); text-align:center; margin-top:10px; }
+    .modal-close { position:absolute; top:14px; right:18px; font-size:22px; cursor:pointer; color:var(--muted); background:none; border:none; font-family:inherit; }
+
+    /* ── RESULTS ── */
+    #results { display:none; }
+    .results-hero { background:var(--black2); border:1px solid var(--gold-border); border-radius:16px; padding:38px; text-align:center; margin:22px 0; position:relative; overflow:hidden; }
+    .results-hero::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(201,168,76,.08) 0%,transparent 70%); pointer-events:none; }
+    .results-hero h2 { font-size:16px; font-weight:500; color:var(--muted); margin-bottom:6px; letter-spacing:.5px; }
+    .results-hero .grand-total { font-size:clamp(40px,8vw,60px); font-weight:800; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .results-hero .total-sub { font-size:13px; color:var(--muted2); margin-top:6px; }
+    .results-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:20px 0; }
+    @media(max-width:600px){ .results-grid { grid-template-columns:1fr; } }
+    .result-card { background:var(--black2); border:1px solid var(--border); border-radius:12px; padding:18px; }
+    .result-card h3 { font-size:11px; font-weight:700; color:var(--gold2); text-transform:uppercase; letter-spacing:.8px; margin-bottom:10px; }
+    .r-line { display:flex; justify-content:space-between; font-size:12px; padding:4px 0; border-bottom:1px solid var(--border); }
+    .r-line:last-child { border-bottom:none; }
+    .r-line .n { color:var(--muted); }
+    .r-line .v { font-weight:600; color:var(--white); }
+    .r-total { display:flex; justify-content:space-between; font-size:14px; font-weight:700; padding:9px 0 0; border-top:1px solid var(--gold-border); margin-top:5px; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+
+    /* ── BAR CHART ── */
+    .cost-bar { margin:9px 0; }
+    .cost-bar-lbl { display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px; }
+    .cost-bar-lbl .n { color:rgba(255,255,255,.7); font-weight:500; }
+    .cost-bar-lbl .a { font-weight:700; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .cost-bar-track { height:8px; background:rgba(255,255,255,.08); border-radius:4px; overflow:hidden; }
+    .cost-bar-fill { height:100%; border-radius:4px; background:var(--grad); transition:width 1s ease; }
+
+    /* ── SAVINGS CARD ── */
+    .savings-card { background:var(--black2); border:1px solid var(--gold-border); border-radius:12px; padding:22px; margin:16px 0; }
+    .savings-card h3 { font-size:15px; font-weight:700; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:14px; }
+    .savings-item { display:flex; gap:10px; font-size:12px; color:rgba(240,208,128,.8); padding:6px 0; border-bottom:1px solid var(--border); }
+    .savings-item:last-child { border-bottom:none; }
+
+    /* ── BOTTOM CTA ── */
+    .bottom-cta { background:var(--black2); border:1px solid var(--gold-border); border-radius:16px; padding:40px; text-align:center; margin:20px 0 40px; position:relative; overflow:hidden; }
+    .bottom-cta::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(201,168,76,.06) 0%,transparent 70%); pointer-events:none; }
+    .bottom-cta h2 { font-size:24px; font-weight:800; color:var(--white); margin-bottom:10px; }
+    .bottom-cta p { font-size:14px; color:var(--muted); max-width:480px; margin:0 auto 24px; }
+    .bottom-cta a { background:var(--grad); color:#0a0a0a; border:none; padding:13px 34px; border-radius:10px; font-size:15px; font-weight:800; cursor:pointer; font-family:inherit; text-decoration:none; display:inline-block; transition:all .2s; }
+    .bottom-cta a:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(201,168,76,.4); }
+
+    /* ── ACTION BUTTONS ── */
+    .action-btns { display:flex; gap:10px; justify-content:center; margin:20px 0; flex-wrap:wrap; }
+    .action-btn { padding:9px 22px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; transition:all .2s; display:flex; align-items:center; gap:6px; border:1px solid var(--gold-border); color:var(--gold2); background:transparent; }
+    .action-btn:hover { background:var(--gold-dim); }
+
+    /* ── HIGHLIGHT PILL ── */
+    .h-pill { display:inline-block; background:var(--grad); color:#0a0a0a; font-size:10px; font-weight:800; padding:2px 7px; border-radius:6px; margin-left:5px; vertical-align:middle; }
+
+    /* ── FOOTER ── */
+    footer { border-top:1px solid var(--border); padding:32px 0; text-align:center; }
+    .footer-logo { font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:600; letter-spacing:4px; text-transform:uppercase; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:6px; }
+    .footer-tag { font-size:11px; color:var(--muted2); letter-spacing:1px; margin-bottom:12px; }
+    .footer-copy { font-size:11px; color:var(--muted2); }
+
+    @media(max-width:640px){
+      .sticky-brand-name { display:none; }
+      .hero { padding:80px 14px 48px; }
+      .section-body { padding:16px; }
+      .section-header { padding:14px 16px; }
+      .modal { padding:26px 18px; }
+      .item-select { min-width:150px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ STICKY BAR ═══ -->
+<div class="sticky-bar">
+  <img 
+    class="sticky-logo" 
+    src="/src/assets/logo_2.svg" 
+    alt="Dream Squat Logo"
+  />
+  <div class="sticky-total-wrap">
+    <div class="sticky-total-lbl">Estimated Setup Cost</div>
+    <div class="sticky-total-amt" id="stickyTotal">£0</div>
+  </div>
+  <button class="sticky-cta" onclick="openModal()">Get Full Report →</button>
+</div>
+
+<!-- ═══ HERO ═══ -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag"><span class="tag-dot"></span> Free Practice Planning Tool</div>
+    <h1>How Much Will Your<br><em>Squat Practice</em> Cost?</h1>
+    <p class="hero-sub">Compare dental equipment, software, payment terminals &amp; patient finance — get a complete cost breakdown tailored to your practice.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num">£80K–£300K</div><div class="lbl">Typical Setup Range</div></div>
+      <div class="hero-stat"><div class="num">20+</div><div class="lbl">Vendors Compared</div></div>
+      <div class="hero-stat"><div class="num">8</div><div class="lbl">Cost Categories</div></div>
+      <div class="hero-stat"><div class="num">5 min</div><div class="lbl">To Complete</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="container" style="padding-top:14px;padding-bottom:14px;">
+
+  <!-- ─── SECTION 1 · YOUR PRACTICE ─── -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="sec-icon">🏥</div>
+      <div class="section-header-text"><h2>Your Practice</h2><p>Tell us about your setup</p></div>
+    </div>
+    <div class="section-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>How many surgeries?</label>
+          <div class="surgery-counter">
+            <button class="counter-btn" onclick="changeSurgeries(-1)">−</button>
+            <span class="counter-val" id="surgeryCount">1</span>
+            <button class="counter-btn" onclick="changeSurgeries(1)">+</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Practice type</label>
+          <select id="practiceType" onchange="recalculate()">
+            <option value="private">Private only</option>
+            <option value="nhs">NHS + Private (mixed)</option>
+            <option value="specialist">Specialist (implants / ortho)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Fit-out specification</label>
+          <select id="fitoutSpec" onchange="recalculate()">
+            <option value="20000">Standard — £20k per surgery</option>
+            <option value="30000" selected>Mid-spec — £30k per surgery</option>
+            <option value="45000">High-spec — £45k per surgery</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Location type</label>
+          <select onchange="recalculate()">
+            <option>High street / Town centre</option>
+            <option>Retail park / Suburban</option>
+            <option>Business park / Out of town</option>
+          </select>
+        </div>
+      </div>
+      <div class="tip-box">💡 <strong>Pro tip:</strong> The fit-out is usually the biggest variable cost. Getting 3+ quotes from dental fit-out specialists can save you £10,000–£30,000.</div>
+    </div>
+  </div>
+
+  <!-- ─── SECTION 2 · DENTAL EQUIPMENT ─── -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="sec-icon">🔧</div>
+      <div class="section-header-text"><h2>Dental Equipment</h2><p>Per-surgery items × your surgery count; shared items once</p></div>
+      <div class="section-total"><div class="amt" id="equipTotal">£0</div><div class="lbl">equipment total</div></div>
+    </div>
+    <div class="section-body">
+      <p class="section-note">Prices ex. VAT, typical UK 2024–25 market rates. Per-surgery items multiply automatically.</p>
+
+      <div class="item-row">
+        <div class="item-info"><div class="item-name">Dental Treatment Unit / Chair <span style="font-size:10px;color:var(--muted2);">× surgeries</span></div><div class="item-desc">The centrepiece of every surgery</div></div>
+        <div class="item-select"><select id="chair" onchange="recalculate()">
+          <option value="4500">Budget – Anthos / Ancar (£4,500)</option>
+          <option value="8500" selected>Mid-range – Belmont / Gnatus (£8,500)</option>
+          <option value="13500">Premium – A-dec / KaVo (£13,500)</option>
+          <option value="18000">Top-tier – Sirona / W&H Triumph (£18,000)</option>
+        </select></div>
+        <div class="item-price" id="chairPrice">£8,500</div>
+      </div>
+
+      <div class="item-row">
+        <div class="item-info"><div class="item-name">Digital X-ray Sensor (Intraoral) <span style="font-size:10px;color:var(--muted2);">× surgeries</span></div><div class="item-desc">Digital sensors vs. film — most new practices go digital</div></div>
+        <div class="item-select"><select id="xray" onchange="recalculate()">
+          <option value="500">Film only starter kit (£500)</option>
+          <option value="2800" selected>Budget sensor – Acteon / Vatech (£2,800)</option>
+          <option value="4500">Mid-range – Dentsply Sirona Schick (£4,500)</option>
+          <option value="6200">Premium – Carestream CS RVG (£6,200)</option>
+        </select></div>
+        <div class="item-price" id="xrayPrice">£2,800</div>
+      </div>
+
+      <div class="item-row">
+        <div class="item-info"><div class="item-name">OPG / Panoramic X-ray <span style="font-size:10px;color:var(--muted2);">practice-wide</span></div><div class="item-desc">Shared across surgeries. Some practices lease or refer out.</div></div>
+        <div class="item-select"><select id="opg" onchange="recalculate()">
+          <option value="0">None / refer to radiology (£0)</option>
+          <option value="2400">Lease – £200/month × 12 (£2,400/yr)</option>
+          <option value="8500" selected>Standard OPG – Planmeca / Vatech (£8,500)</option>
+          <option value="18000">OPG + CBCT – Sirona Orthophos (£18,000)</option>
+          <option value="45000">Full CBCT – KaVo OP 3D (£45,000)</option>
+        </select></div>
+        <div class="item-price" id="opgPrice">£8,500</div>
+      </div>
+
+      <div class="item-row">
+        <div class="item-info"><div class="item-name">Autoclave / Steriliser <span style="font-size:10px;color:var(--muted2);">× surgeries</span></div><div class="item-desc">Required for CQC compliance — one per surgery recommended</div></div>
+        <div class="item-select"><select id="autoclave" onchange="recalculate()">
+          <option value="1800">Basic – Little Sister / Prestige (£1,800)</option>
+          <option value="3200" selected>Mid-range – Melag / Tuttnauer (£3,200)</option>
+          <option value="5500">Premium – Dürr / Statim (£5,500)</option>
+        </select></div>
+        <div class="item-price" id="autoclavePrice">£3,200</div>
+      </div>
+
+      <div class="item-row">
+        <div class="item-info"><div class="item-name">Dental Compressor <span style="font-size:10px;color:var(--muted2);">practice-wide</span></div><div class="item-desc">Oil-free medical grade — size depends on surgery count</div></div>
+        <div class="item-select"><select id="compressor" onchange="recalculate()">
+          <option value="1200">Basic – 1–2 surgeries (£1,200)</option>
+          <option value="2200" selected>Mid-range – 2–3 surgeries (£2,200)</option>
+          <option value="3800">Premium silent – 3+ surgeries (£3,800)</option>
+        </select></div>
+        <div class="item-price" id="compressorPrice">£2,200</div>
+      </div>
+
+      <div class="item-row">
+        <div class="item-info"><div class="item-name">Handpiece Set <span style="font-size:10px;color:var(--muted2);">× surgeries</span></div><div class="item-desc">High speed, low speed &amp; contra angle per surgery</div></div>
+        <div class="item-select"><select id="handpiece" onchange="recalculate()">
+          <option value="800">Basic set (£800)</option>
+          <option value="1800" selected>Standard – W&amp;H / Bien Air (£1,800)</option>
+          <option value="3500">Premium – KaVo / NSK (£3,500)</option>
+        </select></div>
+        <div class="item-price" id="handpiecePrice">£1,800</div>
+      </div>
+
+      <div class="item-row">
+        <div class="item-info"><div class="item-name">Intraoral Camera <span style="font-size:10px;color:var(--muted2);">× surgeries</span></div><div class="item-desc">Boosts patient communication &amp; treatment acceptance</div></div>
+        <div class="item-select"><select id="ioCamera" onchange="recalculate()">
+          <option value="0">None (£0)</option>
+          <option value="600">Budget – MouthWatch (£600)</option>
+          <option value="1500" selected>Mid-range – DENTSPLY Sirona (£1,500)</option>
+          <option value="2800">Premium – Carestream / Acteon (£2,800)</option>
+        </select></div>
+        <div class="item-price" id="ioCameraPrice">£1,500</div>
+      </div>
+
+      <div class="item-row">
+        <div class="item-info"><div class="item-name">Ultrasonic Scaler <span style="font-size:10px;color:var(--muted2);">× surgeries</span></div><div class="item-desc">Essential for hygiene appointments</div></div>
+        <div class="item-select"><select id="scaler" onchange="recalculate()">
+          <option value="400">Basic – Satelec / EMS (£400)</option>
+          <option value="900" selected>Standard (£900)</option>
+          <option value="1800">Premium – Piezon Master (£1,800)</option>
+        </select></div>
+        <div class="item-price" id="scalerPrice">£900</div>
+      </div>
+
+      <div class="item-row">
+        <div class="item-info"><div class="item-name">Curing Light, Apex Locator &amp; Misc. <span style="font-size:10px;color:var(--muted2);">× surgeries</span></div><div class="item-desc">Per-surgery small items</div></div>
+        <div class="item-select"><select id="smallEquip" onchange="recalculate()">
+          <option value="800">Basic (£800)</option>
+          <option value="1500" selected>Standard (£1,500)</option>
+          <option value="2500">Premium (£2,500)</option>
+        </select></div>
+        <div class="item-price" id="smallEquipPrice">£1,500</div>
+      </div>
+
+      <div class="item-row">
+        <div class="item-info"><div class="item-name">Digital Intraoral Scanner <span style="font-size:10px;color:var(--muted2);">practice-wide</span></div><div class="item-desc">Eliminates traditional impressions — boosts patient experience &amp; lab efficiency</div></div>
+        <div class="item-select"><select id="scanner" onchange="recalculate()">
+          <option value="0">None / traditional impressions (£0)</option>
+          <option value="11300">Medit i900 (£11,300 + VAT)</option>
+          <option value="12000">Dentsply Sirona Cerec Primescan (£12,000)</option>
+          <option value="13000" selected>iTero Element (£13,000)</option>
+        </select></div>
+        <div class="item-price" id="scannerPrice">£13,000</div>
+      </div>
+
+      <div class="info-box">ℹ️ UK suppliers include Henry Schein Dental, Dental Sky, DentalPlanet and Prestige Dental. Equipment finance available from Wesleyan, Hitachi Capital and Lombard Asset Finance.</div>
+    </div>
+  </div>
+
+  <!-- ─── SECTION 3 · PMS SOFTWARE ─── -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="sec-icon">💻</div>
+      <div class="section-header-text"><h2>Practice Management Software</h2><p>Select your PMS — pricing updates based on your surgery count where applicable</p></div>
+      <div class="section-total"><div class="amt" id="softwareTotal">£0</div><div class="lbl">per year</div></div>
+    </div>
+    <div class="section-body">
+      <p style="font-size:13px;font-weight:700;color:var(--white);margin-bottom:10px;">Choose your PMS</p>
+      <div class="compare-grid" id="pmsGrid"></div>
+      <div id="pmsNote" style="font-size:12px;color:var(--gold2);margin-top:10px;font-weight:600;"></div>
+
+      <div class="divider"></div>
+
+      <p style="font-size:13px;font-weight:700;color:var(--white);margin-bottom:12px;">Other Software</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Accounting Software</label>
+          <select id="accounting" onchange="recalculate()">
+            <option value="180">Xero Starter — £15/mo</option>
+            <option value="360" selected>Xero Standard — £30/mo</option>
+            <option value="480">QuickBooks — £40/mo</option>
+            <option value="660">Sage Business Cloud — £55/mo</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Phone / Communications System</label>
+          <select id="phone" onchange="recalculate()">
+            <option value="600">VoIP Standard — £50/mo</option>
+            <option value="432" selected>Onhold Comm — £36/line/mo</option>
+            <option value="900">YO Telecom — ~£75/mo</option>
+            <option value="1200">VoIP Premium — £100/mo</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SECTION 4 · DENTAL CRM ─── -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="sec-icon">🤝</div>
+      <div class="section-header-text"><h2>Dental CRM Software</h2><p>Patient lead management, recall &amp; marketing automation</p></div>
+      <div class="section-total"><div class="amt" id="crmTotal">£0</div><div class="lbl">per year</div></div>
+    </div>
+    <div class="section-body">
+      <p class="section-note">CRM systems help you convert enquiries, automate recalls and grow your patient base.</p>
+      <div class="compare-grid" id="crmGrid"></div>
+      <div class="tip-box" style="margin-top:16px;">💡 <strong>Tip:</strong> If you choose Flossly as your PMS, the CRM is included at no extra cost — saving you up to £2,400+ per year vs. a separate CRM tool.</div>
+    </div>
+  </div>
+
+  <!-- ─── SECTION 5 · CARD TERMINALS ─── -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="sec-icon">💳</div>
+      <div class="section-header-text"><h2>Card &amp; Payment Terminals</h2><p>Compare setup costs &amp; transaction fees</p></div>
+      <div class="section-total"><div class="amt" id="terminalTotal">£0</div><div class="lbl">year 1 cost</div></div>
+    </div>
+    <div class="section-body">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">Estimates based on £15,000/month card turnover (typical early-stage private practice).</p>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Provider</th>
+              <th>Terminal Cost</th>
+              <th>Monthly Fee</th>
+              <th>Transaction Rate</th>
+              <th>Est. Annual Cost*</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="terminalTable"></tbody>
+        </table>
+      </div>
+      <div class="form-group" style="margin-top:14px;max-width:220px;">
+        <label>Number of terminals needed</label>
+        <input type="number" id="numTerminals" value="2" min="1" max="10" onchange="recalculate()" />
+      </div>
+      <div class="info-box">ℹ️ *Annual cost based on £15,000/month card volume. For NHS practices, check BACS/NHS payment rules before selecting a provider.</div>
+    </div>
+  </div>
+
+  <!-- ─── SECTION 6 · PATIENT FINANCE ─── -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="sec-icon">💰</div>
+      <div class="section-header-text"><h2>Patient Finance Options</h2><p>Grow treatment acceptance — key revenue driver for private practices</p></div>
+    </div>
+    <div class="section-body">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">Most UK dental finance providers charge zero setup and zero monthly fees. Most practices sign up with 2–3 providers.</p>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead>
+            <tr><th>Provider</th><th>Setup</th><th>Monthly Fee</th><th>Retailer Commission</th><th>Patient Plans</th><th>Best For</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="provider-name">Tabeo</div><span class="badge bg-gold">Zero commission</span></td>
+              <td>£0</td><td>£0</td>
+              <td><strong style="color:#86efac;">0%</strong> (patient pays interest)</td>
+              <td>12–60 months</td><td>Risk-free launch, high acceptance</td>
+            </tr>
+            <tr>
+              <td><div class="provider-name">Medenta</div><span class="badge bg-blue">FCA regulated</span></td>
+              <td>£0</td><td>£0</td><td>3–6%</td>
+              <td>0%, 6, 12, 24 months</td><td>Flexible plans, NHS/private mix</td>
+            </tr>
+            <tr>
+              <td><div class="provider-name">Chrysalis Finance</div><span class="badge bg-purple">High-value tx</span></td>
+              <td>£0</td><td>£0</td><td>4–5%</td>
+              <td>0%, 6, 12, 24, 60 months</td><td>Implants, orthodontics, smile makeovers</td>
+            </tr>
+            <tr>
+              <td><div class="provider-name">DivideBuy</div><span class="badge bg-orange">Instant approval</span></td>
+              <td>£0</td><td>£0</td><td>3%</td>
+              <td>0% up to 12 months</td><td>Quick checkout, high approval rate</td>
+            </tr>
+            <tr>
+              <td><div class="provider-name">Premium Credit</div><span class="badge bg-green">Insurance funding</span></td>
+              <td>£0</td><td>£0</td><td>2–4%</td>
+              <td>Monthly instalments</td><td>Insurance premium &amp; membership plans</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tip-box" style="margin-top:14px;">💡 <strong>Tip:</strong> Tabeo is popular for new practices — zero risk, you always get paid in full. Layer in Chrysalis for high-value implant/ortho cases.</div>
+    </div>
+  </div>
+
+  <!-- ─── SECTION 7 · SETUP & COMPLIANCE ─── -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="sec-icon">📋</div>
+      <div class="section-header-text"><h2>Setup &amp; Compliance Costs</h2><p>Regulatory, legal and operational setup</p></div>
+      <div class="section-total"><div class="amt" id="complianceTotal">£0</div><div class="lbl">one-off + year 1</div></div>
+    </div>
+    <div class="section-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>CQC Registration</label>
+          <select id="cqc" onchange="recalculate()">
+            <option value="869">Standard — £869 (fixed CQC fee)</option>
+            <option value="1869">+ Compliance consultant — £1,869</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Professional Indemnity Insurance</label>
+          <select id="indemnity" onchange="recalculate()">
+            <option value="2500">MDDUS / DDU – 1 associate (£2,500/yr)</option>
+            <option value="4000" selected>MDDUS / DDU – 2–3 associates (£4,000/yr)</option>
+            <option value="6000">Large practice / specialist (£6,000/yr)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Practice Insurance (building, contents, liability)</label>
+          <select id="practiceIns" onchange="recalculate()">
+            <option value="1500">Basic – BDA / Towergate (£1,500/yr)</option>
+            <option value="2500" selected>Standard (£2,500/yr)</option>
+            <option value="4000">Comprehensive (£4,000/yr)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Legal / Solicitor Fees (lease, contracts)</label>
+          <select id="legal" onchange="recalculate()">
+            <option value="1500">Simple lease (£1,500)</option>
+            <option value="3000" selected>Standard (£3,000)</option>
+            <option value="6000">Complex / freehold purchase (£6,000)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Initial Consumables &amp; Stock</label>
+          <select id="consumables" onchange="recalculate()">
+            <option value="3000">Minimal (£3,000)</option>
+            <option value="5500" selected>Standard (£5,500)</option>
+            <option value="9000">Comprehensive (£9,000)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>IT Infrastructure (computers, network, server)</label>
+          <select id="it" onchange="recalculate()">
+            <option value="1500">Basic (£1,500)</option>
+            <option value="3000" selected>Standard (£3,000)</option>
+            <option value="6000">Premium (£6,000)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Staff Recruitment</label>
+          <select id="recruitment" onchange="recalculate()">
+            <option value="0">Word of mouth / self-recruit (£0)</option>
+            <option value="2000">Job boards only (£2,000)</option>
+            <option value="5000" selected>Recruitment agency (£5,000)</option>
+            <option value="10000">Specialist dental recruiter (£10,000)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Working Capital Reserve (3–6 months)</label>
+          <select id="workingCapital" onchange="recalculate()">
+            <option value="10000">Minimal – £10,000</option>
+            <option value="25000" selected>Standard – £25,000</option>
+            <option value="50000">Conservative – £50,000</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SECTION 8 · MARKETING ─── -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="sec-icon">📣</div>
+      <div class="section-header-text"><h2>Marketing &amp; Digital Presence</h2><p>Getting patients through the door from day one</p></div>
+      <div class="section-total"><div class="amt" id="marketingTotal">£0</div><div class="lbl">first year</div></div>
+    </div>
+    <div class="section-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Website Design &amp; Build</label>
+          <select id="website" onchange="recalculate()">
+            <option value="1500">DIY / Squarespace template (£1,500)</option>
+            <option value="3500" selected>Professional agency (£3,500)</option>
+            <option value="8000">Premium custom site (£8,000)</option>
+            <option value="12000">Dental specialist agency (£12,000)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Logo &amp; Practice Branding</label>
+          <select id="branding" onchange="recalculate()">
+            <option value="300">Freelancer / Canva (£300)</option>
+            <option value="1000" selected>Mid-range designer (£1,000)</option>
+            <option value="3000">Branding agency (£3,000)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Google Ads (year 1 budget)</label>
+          <select id="googleAds" onchange="recalculate()">
+            <option value="0">None — organic only (£0)</option>
+            <option value="3000">Low – £250/month (£3,000/yr)</option>
+            <option value="6000" selected>Standard – £500/month (£6,000/yr)</option>
+            <option value="12000">Aggressive – £1,000/month (£12,000/yr)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Social Media &amp; Content</label>
+          <select id="social" onchange="recalculate()">
+            <option value="0">DIY (£0)</option>
+            <option value="1200" selected>Freelancer — £100/mo (£1,200/yr)</option>
+            <option value="4800">Agency — £400/mo (£4,800/yr)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Local SEO &amp; Google My Business</label>
+          <select id="seo" onchange="recalculate()">
+            <option value="0">DIY setup (£0)</option>
+            <option value="500" selected>One-off setup (£500)</option>
+            <option value="2400">Ongoing SEO — £200/mo (£2,400/yr)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Practice Signage &amp; Physical Marketing</label>
+          <select id="signage" onchange="recalculate()">
+            <option value="500">Minimal (£500)</option>
+            <option value="2000" selected>Standard (£2,000)</option>
+            <option value="5000">Premium (£5,000)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── CALCULATE BUTTON ─── -->
+  <div class="calc-section">
+    <button class="calc-btn" onclick="openModal()">🎯 Get My Full Cost Breakdown</button>
+    <p class="calc-note">Free — enter your details to unlock your personalised report.</p>
+  </div>
+
+</div>
+
+<!-- ═══ LEAD CAPTURE MODAL ═══ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" style="position:relative;">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <h2>Your Estimate is Ready ✦</h2>
+    <p class="sub">Enter your details to unlock your full personalised cost breakdown.</p>
+    <div class="modal-preview">
+      <div class="ttl-lbl">Your Estimated Total Investment</div>
+      <div class="ttl-val" id="modalTotal">£0</div>
+      <div class="ttl-sub">Equipment · Software · Setup · Year 1 Costs</div>
+    </div>
+    <input type="text" class="modal-input" id="leadName" placeholder="Your full name" />
+    <input type="email" class="modal-input" id="leadEmail" placeholder="Email address" />
+    <input type="tel" class="modal-input" id="leadPhone" placeholder="Phone number (optional)" />
+    <button class="modal-submit" onclick="submitLead()">Show My Full Breakdown →</button>
+    <p class="modal-privacy">🔒 No spam. Dream Squat will never share your details.</p>
+  </div>
+</div>
+
+<!-- ═══ RESULTS ═══ -->
+<div id="results">
+  <div class="container">
+
+    <div class="results-hero">
+      <h2>Your Estimated Squat Practice Investment</h2>
+      <div class="grand-total" id="resultTotal">£0</div>
+      <div class="total-sub" id="resultSub">Based on your selected options</div>
+    </div>
+
+    <div class="action-btns">
+      <button class="action-btn" onclick="window.print()">🖨️ Print / Save as PDF</button>
+      <button class="action-btn" onclick="shareResults()">📤 Share Results</button>
+    </div>
+
+    <div class="section-card">
+      <div class="section-header">
+        <div class="sec-icon">📊</div>
+        <div class="section-header-text"><h2>Cost Breakdown by Category</h2><p>Where your investment goes</p></div>
+      </div>
+      <div class="section-body" id="breakdownBars"></div>
+    </div>
+
+    <div class="results-grid">
+      <div class="result-card" id="equipResult"><h3>🔧 Equipment</h3></div>
+      <div class="result-card" id="softwareResult"><h3>💻 Software (Year 1)</h3></div>
+      <div class="result-card" id="complianceResult"><h3>📋 Setup &amp; Compliance</h3></div>
+      <div class="result-card" id="marketingResult"><h3>📣 Marketing (Year 1)</h3></div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-header">
+        <div class="sec-icon">💡</div>
+        <div class="section-header-text"><h2>Your Selected Software Stack</h2><p>Annual running cost summary</p></div>
+      </div>
+      <div class="section-body" id="softwareDetail"></div>
+    </div>
+
+    <div class="savings-card">
+      <h3>✦ Top 5 Ways to Reduce Your Startup Costs</h3>
+      <div class="savings-item"><span>1️⃣</span><span><strong>Finance your equipment</strong> — Spread £30,000–£60,000 over 5 years via dental equipment leasing (Wesleyan, Hitachi Capital, Lombard). Typical monthly cost ~£550–£1,100/month instead of a large upfront payment.</span></div>
+      <div class="savings-item"><span>2️⃣</span><span><strong>Get 3+ fit-out quotes</strong> — Fit-out costs vary enormously. Comparing Henry Schein, Medlink and local dental contractors can save £10,000–£30,000 on this single item.</span></div>
+      <div class="savings-item"><span>3️⃣</span><span><strong>Consider refurbished equipment</strong> — Quality refurbished dental chairs, autoclaves and OPGs save 30–50%. Dental Sky and Prestige Dental are reputable UK suppliers with warranties.</span></div>
+      <div class="savings-item"><span>4️⃣</span><span><strong>Choose an all-in-one PMS</strong> — Flossly at £149/month flat (unlimited surgeries) with built-in CRM &amp; recalls can be significantly cheaper than per-surgery pricing as your practice grows.</span></div>
+      <div class="savings-item"><span>5️⃣</span><span><strong>Start with Tabeo for patient finance</strong> — Zero commission means you keep 100% of treatment revenue while still offering finance to patients. No monthly fees, no risk.</span></div>
+    </div>
+
+    <div class="bottom-cta">
+      <h2>Ready to Build Your Dream Practice?</h2>
+      <p>Dream Squat are leading experts in crafting your dream practice — from premises search to CQC registration to opening day.</p>
+      <a href="#">Book a Free Consultation →</a>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="footer-logo">Dream Squat</div>
+    <div class="footer-tag">Leading Experts in Crafting Your Dream Practice</div>
+    <div class="footer-copy">Prices are estimates based on typical UK market rates (2024–25). Always obtain multiple quotes before committing. This calculator is for planning purposes only and does not constitute financial or legal advice.</div>
+  </div>
+</footer>
+
+<script>
+// ══════════════════════════════════════
+// DATA
+// ══════════════════════════════════════
+
+// PMS: perSurgery flag — if true, cost = mo × surgeries × 12
+const PMS = [
+  {
+    id:'flossly', name:'Flossly', mo:149, perSurgery:false,
+    features:'Cloud · Unlimited surgeries\nPMS + CRM + Recalls included',
+    featured:true, featuredLabel:'⭐ Popular', crmIncluded:true
+  },
+  {
+    id:'dentally', name:'Dentally', mo:220, perSurgery:true,
+    features:'Cloud-based · Per surgery pricing\n£220/surgery/month',
+    featured:false, crmIncluded:false
+  },
+  {
+    id:'carestack', name:'Carestack', mo:829, perSurgery:false,
+    features:'Cloud · Unlimited surgeries\nEnterprise-grade platform',
+    featured:false, crmIncluded:false
+  },
+  {
+    id:'pearl', name:'Pearl Software', mo:224, perSurgery:true,
+    features:'Per surgery · Includes online\n& 1,000 SMS/month',
+    featured:false, crmIncluded:false, poa:false,
+    link:'https://pearldentalsoftware.com/pricing/'
+  },
+];
+
+// CRM: only Flossly has a known price (£0); others are POA
+const CRM = [
+  {
+    id:'flossly-crm', name:'Flossly', mo:0,
+    features:'Free · Included with Flossly PMS\nBuilt-in patient CRM & recalls',
+    free:true
+  },
+  {
+    id:'boxly', name:'Boxly', mo:100,
+    features:'AI-powered dental CRM\nStarter package — £100/mo',
+    poa:false, link:'https://www.boxly.ai/pricing'
+  },
+  {
+    id:'dengro', name:'Dengro', mo:199,
+    features:'Dental marketing & lead CRM\nStarter package — £199/mo',
+    poa:false, link:'https://dengro.com/pricing/'
+  },
+  {
+    id:'leadflo', name:'Leadflo', mo:79,
+    features:'Lead management for dentists\nStarter package — £79/mo',
+    poa:false, link:'https://leadflo.com/'
+  },
+];
+
+const TERMINALS = [
+  { name:'Square Terminal',  terminal:0,   termNote:'Free reader',  monthly:0,  rate:'1.75%', rateN:.0175, annualEst:3150,  badge:null,           badgeCls:null },
+  { name:'SumUp Air',        terminal:39,  termNote:'One-off',      monthly:0,  rate:'1.69%', rateN:.0169, annualEst:3042,  badge:'Best Value',   badgeCls:'bg-green' },
+  { name:'SumUp Solo',       terminal:79,  termNote:'One-off',      monthly:0,  rate:'1.69%', rateN:.0169, annualEst:3042,  badge:null,           badgeCls:null },
+  { name:'Stripe Terminal',  terminal:179, termNote:'Per reader',   monthly:0,  rate:'1.70%', rateN:.0170, annualEst:3060,  badge:'Dev-friendly', badgeCls:'bg-blue' },
+  { name:'Worldpay',         terminal:0,   termNote:'Provided',     monthly:20, rate:'~1.1%', rateN:.011,  annualEst:2274,  badge:'Lowest rates', badgeCls:'bg-purple' },
+  { name:'PaymentSense',     terminal:0,   termNote:'Provided',     monthly:25, rate:'~0.8%', rateN:.008,  annualEst:1950,  badge:'Negotiable',   badgeCls:'bg-orange' },
+  { name:'Dojo',             terminal:0,   termNote:'Provided',     monthly:39.99, rate:'1.0%', rateN:.010, annualEst:2280, badge:'Best Value',   badgeCls:'bg-gold' },
+];
+
+// ══════════════════════════════════════
+// STATE
+// ══════════════════════════════════════
+let state = { surgeries:1, pms:'flossly', crm:'flossly-crm', termIdx:1 };
+
+// ══════════════════════════════════════
+// RENDER CARDS
+// ══════════════════════════════════════
+function renderPMS() {
+  document.getElementById('pmsGrid').innerHTML = PMS.map(p => {
+    const yearlyStr = p.poa ? 'POA' : (p.perSurgery
+      ? `£${(p.mo * state.surgeries).toLocaleString()}/mo`
+      : `£${p.mo}/mo`);
+    return `
+      <div class="compare-card ${p.featured?'featured':''} ${state.pms===p.id?'selected':''}" onclick="selectPMS('${p.id}')">
+        ${p.featured ? `<span class="feat-badge">${p.featuredLabel}</span>` : ''}
+        <div class="card-check">✓</div>
+        <div class="card-vendor">${p.name}</div>
+        <div class="card-price">${p.poa ? '<span style="-webkit-text-fill-color:var(--muted2);font-size:13px;">POA</span>' : yearlyStr}</div>
+        <div class="card-features">${p.features.replace(/\n/g,'<br>')}</div>
+        ${p.link && !p.perSurgery ? `<a class="card-link" href="${p.link}" target="_blank" onclick="event.stopPropagation()">View details →</a>` : ''}
+      </div>`;
+  }).join('');
+  updatePMSNote();
+}
+
+function updatePMSNote() {
+  const p = PMS.find(x=>x.id===state.pms);
+  const el = document.getElementById('pmsNote');
+  if (!p) { el.textContent=''; return; }
+  if (p.poa) { el.textContent=''; return; }
+  if (p.perSurgery) {
+    const mo = p.mo * state.surgeries;
+    el.textContent = `Dentally: £${p.mo} × ${state.surgeries} surge${state.surgeries>1?'ies':'ry'} = £${mo.toLocaleString()}/month (£${(mo*12).toLocaleString()}/year)`;
+  } else {
+    el.textContent = `${p.name}: £${p.mo}/month flat (unlimited surgeries) — £${(p.mo*12).toLocaleString()}/year`;
+  }
+}
+
+function renderCRM() {
+  document.getElementById('crmGrid').innerHTML = CRM.map(c => `
+    <div class="compare-card ${state.crm===c.id?'selected':''}" onclick="selectCRM('${c.id}')">
+      <div class="card-check">✓</div>
+      <div class="card-vendor">${c.name}</div>
+      <div class="card-price">
+        ${c.free
+          ? '<span style="color:#86efac;-webkit-text-fill-color:#86efac;font-size:15px;font-weight:800;">Free</span>'
+          : `£${c.mo}<span class="card-period">/mo</span>`}
+      </div>
+      <div class="card-features">${c.features.replace(/\n/g,'<br>')}</div>
+      ${c.link ? `<a class="card-link" href="${c.link}" target="_blank" onclick="event.stopPropagation()">View details →</a>` : ''}
+    </div>`).join('');
+}
+
+function renderTerminals() {
+  document.getElementById('terminalTable').innerHTML = TERMINALS.map((t,i) => `
+    <tr>
+      <td>
+        <div class="provider-name">${t.name}</div>
+        ${t.badge ? `<span class="badge ${t.badgeCls}">${t.badge}</span>` : ''}
+      </td>
+      <td>${t.terminal===0 ? t.termNote : '£'+t.terminal+' '+t.termNote}</td>
+      <td>${t.monthly===0 ? '—' : '£'+t.monthly.toFixed(2).replace('.00','')+'/mo'}</td>
+      <td>${t.rate}</td>
+      <td><strong>£${t.annualEst.toLocaleString()}/yr</strong></td>
+      <td><button class="sel-btn ${state.termIdx===i?'active':''}" id="tbtn-${i}" onclick="selectTerminal(${i})">
+        ${state.termIdx===i ? '✓ Selected' : 'Select'}
+      </button></td>
+    </tr>`).join('');
+}
+
+// ══════════════════════════════════════
+// SELECTION HANDLERS
+// ══════════════════════════════════════
+function selectPMS(id) {
+  state.pms = id;
+  if (PMS.find(p=>p.id===id)?.crmIncluded) state.crm='flossly-crm';
+  renderPMS(); renderCRM(); recalculate();
+}
+function selectCRM(id) { state.crm=id; renderCRM(); recalculate(); }
+function selectTerminal(i) { state.termIdx=i; renderTerminals(); recalculate(); }
+function changeSurgeries(d) {
+  state.surgeries = Math.max(1, Math.min(8, state.surgeries+d));
+  document.getElementById('surgeryCount').textContent = state.surgeries;
+  renderPMS(); recalculate();
+}
+
+// ══════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════
+const gv = id => { const e=document.getElementById(id); return e ? parseFloat(e.value)||0 : 0; };
+const fmt = n => '£'+Math.round(n).toLocaleString();
+
+// ══════════════════════════════════════
+// CALCULATE
+// ══════════════════════════════════════
+function recalculate() {
+  const s = state.surgeries;
+
+  // Equipment
+  const chairC     = gv('chair')     * s;
+  const xrayC      = gv('xray')      * s;
+  const autoclaveC = gv('autoclave') * s;
+  const handC      = gv('handpiece') * s;
+  const camC       = gv('ioCamera')  * s;
+  const scalerC    = gv('scaler')    * s;
+  const smallC     = gv('smallEquip')* s;
+  const opgC       = gv('opg');
+  const compC      = gv('compressor');
+  const scannerC   = gv('scanner');
+  const equipTotal = chairC+xrayC+autoclaveC+handC+camC+scalerC+smallC+opgC+compC+scannerC;
+
+  // Update price displays
+  const setPx = (id,val) => { const e=document.getElementById(id); if(e) e.textContent=fmt(val); };
+  setPx('chairPrice',    gv('chair'));     setPx('xrayPrice',     gv('xray'));
+  setPx('autoclavePrice',gv('autoclave')); setPx('handpiecePrice',gv('handpiece'));
+  setPx('ioCameraPrice', gv('ioCamera'));  setPx('scalerPrice',   gv('scaler'));
+  setPx('smallEquipPrice',gv('smallEquip')); setPx('opgPrice',    gv('opg'));
+  setPx('compressorPrice',gv('compressor')); setPx('scannerPrice',gv('scanner'));
+
+  // Fit-out
+  const fitoutTotal = gv('fitoutSpec') * s;
+
+  // PMS cost
+  const pmObj = PMS.find(p=>p.id===state.pms);
+  let pmsYr = 0;
+  if (pmObj && !pmObj.poa && pmObj.mo !== null) {
+    pmsYr = pmObj.perSurgery ? pmObj.mo * s * 12 : pmObj.mo * 12;
+  }
+
+  // CRM cost
+  const crmObj = CRM.find(c=>c.id===state.crm);
+  const crmYr  = (crmObj && crmObj.mo !== null) ? (crmObj.mo * 12) : 0;
+
+  const accYr = gv('accounting');
+  const phYr  = gv('phone');
+  const softwareTotal = pmsYr + crmYr + accYr + phYr;
+
+  // Compliance
+  const cqcC   = gv('cqc');    const indC  = gv('indemnity'); const insC  = gv('practiceIns');
+  const legC   = gv('legal');  const consC = gv('consumables'); const itC  = gv('it');
+  const recC   = gv('recruitment'); const wcC = gv('workingCapital');
+  const complianceTotal = cqcC+indC+insC+legC+consC+itC+recC+wcC;
+
+  // Marketing
+  const webC  = gv('website'); const brC  = gv('branding'); const gaC  = gv('googleAds');
+  const socC  = gv('social');  const seoC = gv('seo');       const sigC = gv('signage');
+  const marketingTotal = webC+brC+gaC+socC+seoC+sigC;
+
+  // Terminal
+  const t    = TERMINALS[state.termIdx];
+  const nT   = parseInt(document.getElementById('numTerminals')?.value||2);
+  const termTotal = t ? (t.terminal*nT) + (t.monthly*12) : 0;
+
+  const grand = equipTotal+fitoutTotal+softwareTotal+complianceTotal+marketingTotal+termTotal;
+
+  // Update
+  document.getElementById('stickyTotal').textContent        = fmt(grand);
+  document.getElementById('modalTotal').textContent         = fmt(grand);
+  document.getElementById('equipTotal').textContent         = fmt(equipTotal);
+  document.getElementById('softwareTotal').textContent      = fmt(softwareTotal);
+  document.getElementById('crmTotal').textContent           = fmt(crmYr);
+  document.getElementById('complianceTotal').textContent    = fmt(complianceTotal);
+  document.getElementById('marketingTotal').textContent     = fmt(marketingTotal);
+  document.getElementById('terminalTotal').textContent      = fmt(termTotal);
+
+  window.R = { grand,equipTotal,fitoutTotal,softwareTotal,complianceTotal,marketingTotal,termTotal,
+    s,pmObj,crmObj,pmsYr,crmYr,accYr,phYr,
+    chairC,xrayC,autoclaveC,handC,camC,scalerC,smallC,opgC,compC,scannerC,
+    cqcC,indC,insC,legC,consC,itC,recC,wcC,
+    webC,brC,gaC,socC,seoC,sigC, termName:t?t.name:'' };
+}
+
+// ══════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════
+function openModal()  { recalculate(); document.getElementById('modalOverlay').classList.add('active'); }
+function closeModal() { document.getElementById('modalOverlay').classList.remove('active'); }
+
+function submitLead() {
+  const name  = document.getElementById('leadName');
+  const email = document.getElementById('leadEmail');
+  name.style.borderColor  = '';
+  email.style.borderColor = '';
+  let ok = true;
+  if (!name.value.trim())            { name.style.borderColor  ='rgba(239,68,68,.7)'; name.focus();  ok=false; }
+  if (!email.value.includes('@'))    { email.style.borderColor ='rgba(239,68,68,.7)'; if(ok) email.focus(); ok=false; }
+  if (!ok) return;
+  closeModal();
+  showResults();
+  setTimeout(()=>document.getElementById('results').scrollIntoView({behavior:'smooth'}),100);
+}
+
+document.getElementById('modalOverlay').addEventListener('click',function(e){ if(e.target===this) closeModal(); });
+
+// ══════════════════════════════════════
+// RESULTS
+// ══════════════════════════════════════
+function rl(name,val) { return `<div class="r-line"><span class="n">${name}</span><span class="v">${val}</span></div>`; }
+
+function showResults() {
+  const r = window.R;
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('resultTotal').textContent = fmt(r.grand);
+  document.getElementById('resultSub').textContent   = `${r.s} surge${r.s>1?'ries':'ry'} · ${r.pmObj?.name||'—'} PMS · ${r.crmObj?.name||'—'} CRM · ${r.termName}`;
+
+  // Bars
+  const cats = [
+    {n:'Fit-out & Refurbishment', a:r.fitoutTotal},
+    {n:'Dental Equipment',         a:r.equipTotal},
+    {n:'Setup & Compliance',       a:r.complianceTotal},
+    {n:'Marketing (Year 1)',       a:r.marketingTotal},
+    {n:'Software (Year 1)',        a:r.softwareTotal},
+    {n:'Card Terminals',           a:r.termTotal},
+  ].sort((a,b)=>b.a-a.a);
+  const maxA = Math.max(...cats.map(c=>c.a));
+  document.getElementById('breakdownBars').innerHTML = cats.map(c=>`
+    <div class="cost-bar">
+      <div class="cost-bar-lbl"><span class="n">${c.n}</span><span class="a">${fmt(c.a)}</span></div>
+      <div class="cost-bar-track"><div class="cost-bar-fill" style="width:${maxA>0?(c.a/maxA*100):0}%"></div></div>
+    </div>`).join('');
+
+  document.getElementById('equipResult').innerHTML = `<h3>🔧 Equipment</h3>
+    ${rl(`Chairs (×${r.s})`,fmt(r.chairC))} ${rl('X-ray sensors',fmt(r.xrayC))}
+    ${rl('OPG / Panoramic',fmt(r.opgC))} ${rl('Digital scanner',fmt(r.scannerC))}
+    ${rl('Autoclaves',fmt(r.autoclaveC))} ${rl('Compressor',fmt(r.compC))}
+    ${rl('Handpieces',fmt(r.handC))} ${rl('Intraoral cameras',fmt(r.camC))}
+    ${rl('Scalers & misc.',fmt(r.scalerC+r.smallC))}
+    <div class="r-total"><span>Equipment</span><span>${fmt(r.equipTotal)}</span></div>
+    <div style="margin-top:7px;font-size:11px;color:var(--muted2);">+ Fit-out: ${fmt(r.fitoutTotal)}</div>`;
+
+  document.getElementById('softwareResult').innerHTML = `<h3>💻 Software (Year 1)</h3>
+    ${rl(`PMS: ${r.pmObj?.name||'—'}`,r.pmsYr>0?fmt(r.pmsYr):'POA')}
+    ${rl(`CRM: ${r.crmObj?.name||'—'}`,r.crmYr===0?'Free':fmt(r.crmYr))}
+    ${rl('Accounting',fmt(r.accYr))} ${rl('Phone/Comms',fmt(r.phYr))}
+    <div class="r-total"><span>Software</span><span>${fmt(r.softwareTotal)}</span></div>`;
+
+  document.getElementById('complianceResult').innerHTML = `<h3>📋 Setup & Compliance</h3>
+    ${rl('CQC registration',fmt(r.cqcC))} ${rl('Indemnity insurance',fmt(r.indC))}
+    ${rl('Practice insurance',fmt(r.insC))} ${rl('Legal fees',fmt(r.legC))}
+    ${rl('Consumables',fmt(r.consC))} ${rl('IT infrastructure',fmt(r.itC))}
+    ${rl('Recruitment',fmt(r.recC))} ${rl('Working capital',fmt(r.wcC))}
+    <div class="r-total"><span>Setup Total</span><span>${fmt(r.complianceTotal)}</span></div>`;
+
+  document.getElementById('marketingResult').innerHTML = `<h3>📣 Marketing (Year 1)</h3>
+    ${rl('Website',fmt(r.webC))} ${rl('Branding',fmt(r.brC))}
+    ${rl('Google Ads',fmt(r.gaC))} ${rl('Social media',fmt(r.socC))}
+    ${rl('SEO',fmt(r.seoC))} ${rl('Signage',fmt(r.sigC))}
+    <div class="r-total"><span>Marketing</span><span>${fmt(r.marketingTotal)}</span></div>`;
+
+  const pmsPerSurgeryNote = r.pmObj?.perSurgery
+    ? `<div style="font-size:11px;color:var(--muted2);margin-top:4px;">£${r.pmObj.mo} × ${r.s} surgeries × 12 months</div>` : '';
+
+  document.getElementById('softwareDetail').innerHTML = `
+    <div style="background:var(--black3);border:1px solid var(--gold-border);border-radius:10px;padding:15px;margin-bottom:12px;">
+      <div style="font-size:14px;font-weight:700;color:var(--white);margin-bottom:3px;">
+        ${r.pmObj?.name||'—'} (PMS) ${r.pmObj?.featured?'<span class="h-pill">⭐ Popular</span>':''}
+      </div>
+      <div style="font-size:12px;color:var(--muted);">${r.pmObj?.features?.replace(/\n/g,' · ')||''}</div>
+      <div style="font-size:17px;font-weight:800;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-top:6px;">
+        ${r.pmsYr>0 ? fmt(r.pmsYr)+'/year' : 'Pricing on website'}
+      </div>
+      ${pmsPerSurgeryNote}
+    </div>
+    ${r.crmYr>0 ? `
+    <div style="background:var(--black3);border:1px solid var(--gold-border);border-radius:10px;padding:15px;margin-bottom:12px;">
+      <div style="font-size:14px;font-weight:700;color:var(--white);">${r.crmObj?.name||'—'} (CRM)</div>
+      <div style="font-size:17px;font-weight:800;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-top:6px;">${fmt(r.crmYr)}/year</div>
+    </div>` : `<div style="background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.15);border-radius:10px;padding:13px;margin-bottom:12px;color:#86efac;font-size:13px;">✅ CRM / Recalls: <strong>${r.crmObj?.name||'Free'}</strong> — No additional cost</div>`}
+    <div style="font-size:12px;color:var(--muted);padding-top:10px;border-top:1px solid var(--border);">
+      Total software stack: <strong style="color:var(--gold2);">${fmt(r.softwareTotal)}/year</strong> · <strong style="color:var(--gold2);">${fmt(r.softwareTotal/12)}/month</strong>
+    </div>`;
+}
+
+function shareResults() {
+  const r = window.R;
+  const msg = `My estimated squat dental practice setup cost: ${fmt(r.grand)}. Calculate yours at Dream Squat:`;
+  if (navigator.share) {
+    navigator.share({title:'My Squat Practice Estimate',text:msg,url:window.location.href});
+  } else {
+    navigator.clipboard.writeText(msg+' '+window.location.href);
+    alert('Link copied to clipboard!');
+  }
+}
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+function init() {
+  renderPMS();
+  renderCRM();
+  renderTerminals();
+  recalculate();
+}
+init();
+</script>
+</body>
+</html>
